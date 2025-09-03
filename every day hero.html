@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Review: Everyday Heroes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .activity-selector {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .activity-btn {
+            background: #ff6b6b;
+            border: none;
+            color: white;
+            padding: 20px 30px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .activity-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            background: #ff5252;
+        }
+
+        .activity-btn.active {
+            background: #4ecdc4;
+        }
+
+        .activity {
+            display: none;
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .activity.active {
+            display: block;
+        }
+
+        .instructions {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .btn {
+            background: #4ecdc4;
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #45b7aa;
+            transform: translateY(-2px);
+        }
+
+        .score {
+            font-size: 1.8rem;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        /* MATCHING GAME */
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .column-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .word-list, .definition-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .word-item {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            cursor: move;
+            font-size: 1.4rem;
+            border: 3px solid transparent;
+            user-select: none;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .word-item:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .word-item.dragging {
+            opacity: 0.5;
+            transform: scale(0.9);
+        }
+
+        .word-item.matched {
+            background: rgba(46, 204, 113, 0.4);
+            border-color: #2ecc71;
+            cursor: default;
+        }
+
+        .definition-item {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            border: 3px dashed rgba(255,255,255,0.5);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .definition-item.drag-over {
+            border-color: #f39c12;
+            background: rgba(243, 156, 18, 0.3);
+            transform: scale(1.02);
+            border-style: solid;
+        }
+
+        .definition-item.matched {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.4);
+            border-style: solid;
+        }
+
+        /* GAP FILL */
+        .sentence {
+            background: rgba(255,255,255,0.2);
+            padding: 25px;
+            margin: 20px auto;
+            border-radius: 15px;
+            font-size: 1.4rem;
+            line-height: 1.8;
+            text-align: left;
+            max-width: 900px;
+        }
+
+        .blank-input {
+            min-width: 140px;
+            height: 45px;
+            background: rgba(255,255,255,0.3);
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 8px;
+            color: white;
+            font-size: 1.3rem;
+            text-align: center;
+            padding: 5px 10px;
+            font-weight: bold;
+        }
+
+        .blank-input:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.2);
+        }
+
+        .blank-input.correct {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.3);
+        }
+
+        .blank-input.wrong {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.3);
+        }
+
+        .word-bank {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 30px auto;
+            max-width: 600px;
+        }
+
+        .word-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .word-hint {
+            background: rgba(78, 205, 196, 0.3);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            border: 2px solid #4ecdc4;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .word-hint:hover {
+            background: rgba(78, 205, 196, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* QUIZ */
+        .quiz-question {
+            background: rgba(255,255,255,0.2);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+
+        .question-text {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .option:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .option.correct {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.3);
+        }
+
+        .option.wrong {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.3);
+        }
+
+        /* DISCUSSION */
+        .vocabulary-reminder {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px auto 30px;
+            max-width: 800px;
+        }
+
+        .vocab-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .vocab-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .vocab-word {
+            background: rgba(78, 205, 196, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1rem;
+            border: 2px solid #4ecdc4;
+            font-weight: bold;
+        }
+
+        .question-category {
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            margin: 20px auto;
+            border-radius: 15px;
+            max-width: 1000px;
+            text-align: left;
+        }
+
+        .category-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #4ecdc4;
+        }
+
+        .discussion-question {
+            display: flex;
+            gap: 15px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border-left: 4px solid #4ecdc4;
+        }
+
+        .question-number {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #4ecdc4;
+            min-width: 25px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        .question-text strong {
+            color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .discussion-tips {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 30px auto;
+            max-width: 800px;
+            text-align: left;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Vocabulary Review: Everyday Heroes</h1>
+        
+        <div class="activity-selector">
+            <button class="activity-btn active" onclick="showActivity('matching', this)">🎯 Matching</button>
+            <button class="activity-btn" onclick="showActivity('gapfill', this)">📝 Gap Fill</button>
+            <button class="activity-btn" onclick="showActivity('quiz', this)">⚡ Quiz</button>
+            <button class="activity-btn" onclick="showActivity('discussion', this)">💬 Speaking</button>
+        </div>
+
+        <!-- MATCHING GAME -->
+        <div class="activity active" id="matching">
+            <h2 style="font-size: 2.5rem; margin-bottom: 20px;">🎯 Match Words with Definitions</h2>
+            <div class="instructions">
+                <strong>How to play:</strong> Drag words from left to right, or click a word then click its definition!
+            </div>
+            
+            <div class="matching-container">
+                <div>
+                    <div class="column-title">📝 Words</div>
+                    <div class="word-list">
+                        <div class="word-item" draggable="true" data-word="relieved">relieved</div>
+                        <div class="word-item" draggable="true" data-word="horrified">horrified</div>
+                        <div class="word-item" draggable="true" data-word="tense">tense</div>
+                        <div class="word-item" draggable="true" data-word="impressed">impressed</div>
+                        <div class="word-item" draggable="true" data-word="thrilled">thrilled</div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="column-title">💭 Definitions</div>
+                    <div class="definition-list">
+                        <div class="definition-item" data-definition="relieved">feeling happy because something bad has stopped</div>
+                        <div class="definition-item" data-definition="tense">feeling nervous and not able to relax</div>
+                        <div class="definition-item" data-definition="impressed">feeling admiration for someone's achievement</div>
+                        <div class="definition-item" data-definition="thrilled">feeling very pleased and excited</div>
+                        <div class="definition-item" data-definition="horrified">feeling very shocked and upset</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="resetMatching()">🔄 Reset</button>
+            <div class="score" id="matchingScore">Score: 0/5</div>
+        </div>
+
+        <!-- GAP FILL -->
+        <div class="activity" id="gapfill">
+            <h2 style="font-size: 2.5rem; margin-bottom: 20px;">📝 Complete the Sentences</h2>
+            <div class="instructions">
+                <strong>Instructions:</strong> Fill in the blanks with the correct words. Click words from the bank to insert them!
+            </div>
+            
+            <div class="sentence">
+                Jonas was <input type="text" class="blank-input" data-answer="horrified"> to see the buggy falling towards the train tracks.
+            </div>
+            
+            <div class="sentence">
+                Everyone felt <input type="text" class="blank-input" data-answer="relieved"> when they heard that all the family members were safe.
+            </div>
+            
+            <div class="sentence">
+                The crowd was <input type="text" class="blank-input" data-answer="impressed"> by the quick response of the emergency services.
+            </div>
+            
+            <div class="sentence">
+                Maria was <input type="text" class="blank-input" data-answer="frustrated"> because she couldn't reach the children in time.
+            </div>
+
+            <div class="sentence">
+                The rescuer felt <input type="text" class="blank-input" data-answer="thrilled"> when he successfully saved the dog.
+            </div>
+
+            <div class="word-bank">
+                <div class="vocab-title">💡 Word Bank:</div>
+                <div class="word-options">
+                    <span class="word-hint">relieved</span>
+                    <span class="word-hint">horrified</span>
+                    <span class="word-hint">impressed</span>
+                    <span class="word-hint">frustrated</span>
+                    <span class="word-hint">thrilled</span>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="checkGapFill()">✅ Check</button>
+            <button class="btn" onclick="resetGapFill()">🔄 Reset</button>
+            <div class="score" id="gapfillScore">Score: 0/5</div>
+        </div>
+
+        <!-- QUIZ -->
+        <div class="activity" id="quiz">
+            <h2 style="font-size: 2.5rem; margin-bottom: 30px;">⚡ Quick Quiz</h2>
+            <div class="instructions">
+                <strong>Instructions:</strong> Choose the correct answer for each question!
+            </div>
+            
+            <div id="quizContainer">
+                <div class="quiz-question">
+                    <div class="question-text">Question 1: What does 'devastated' mean?</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(0)">A. Very happy</div>
+                        <div class="option" onclick="selectOption(1)">B. Extremely shocked and upset</div>
+                        <div class="option" onclick="selectOption(2)">C. A bit worried</div>
+                        <div class="option" onclick="selectOption(3)">D. Quite pleased</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="nextQuestion()">➡️ Next</button>
+            <button class="btn" onclick="resetQuiz()">🔄 Start Over</button>
+            <div class="score" id="quizScore">Score: 0/4</div>
+        </div>
+
+        <!-- SPEAKING PRACTICE -->
+        <div class="activity" id="discussion">
+            <h2 style="font-size: 2.5rem; margin-bottom: 20px;">💬 Speaking Practice</h2>
+            <div class="instructions">
+                <strong>Instructions:</strong> Use the target vocabulary in your answers. Work in pairs or small groups!
+            </div>
+
+            <div class="vocabulary-reminder">
+                <div class="vocab-title">🎯 Target Vocabulary:</div>
+                <div class="vocab-list">
+                    <span class="vocab-word">relieved</span>
+                    <span class="vocab-word">horrified</span>
+                    <span class="vocab-word">tense</span>
+                    <span class="vocab-word">impressed</span>
+                    <span class="vocab-word">thrilled</span>
+                    <span class="vocab-word">frustrated</span>
+                    <span class="vocab-word">devastated</span>
+                    <span class="vocab-word">awkward</span>
+                </div>
+            </div>
+
+            <div class="question-category">
+                <h3 class="category-title">🦸‍♀️ Personal Heroes & Experiences</h3>
+                <div class="discussion-question">
+                    <div class="question-number">1.</div>
+                    <div class="question-text">
+                        Think of a time when you felt <strong>relieved</strong>. What had happened? 
+                        How did other people around you react?
+                    </div>
+                </div>
+                
+                <div class="discussion-question">
+                    <div class="question-number">2.</div>
+                    <div class="question-text">
+                        Describe someone who has <strong>impressed</strong> you with their bravery. 
+                        What did they do? How did you feel watching them?
+                    </div>
+                </div>
+                
+                <div class="discussion-question">
+                    <div class="question-number">3.</div>
+                    <div class="question-text">
+                        When was the last time you felt <strong>thrilled</strong>? 
+                        Would you have been <strong>horrified</strong> if it hadn't worked out?
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-category">
+                <h3 class="category-title">🚨 Emergency Situations</h3>
+                <div class="discussion-question">
+                    <div class="question-number">4.</div>
+                    <div class="question-text">
+                        Have you ever been in an emergency situation? Were you <strong>tense</strong> or calm? 
+                        What made you feel more <strong>relieved</strong> afterwards?
+                    </div>
+                </div>
+                
+                <div class="discussion-question">
+                    <div class="question-number">5.</div>
+                    <div class="question-text">
+                        If you saw someone in danger, would you feel <strong>frustrated</strong> if you couldn't help? 
+                        What would make you feel less <strong>awkward</strong> about approaching them?
+                    </div>
+                </div>
+                
+                <div class="discussion-question">
+                    <div class="question-number">6.</div>
+                    <div class="question-text">
+                        Imagine you're <strong>horrified</strong> to see a car accident. 
+                        What actions would make you feel <strong>impressed</strong> by the emergency services?
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-category">
+                <h3 class="category-title">🎭 What If Scenarios</h3>
+                <div class="discussion-question">
+                    <div class="question-number">7.</div>
+                    <div class="question-text">
+                        You're giving a presentation and feel very <strong>tense</strong>. 
+                        What would make you feel more confident and less <strong>awkward</strong>?
+                    </div>
+                </div>
+                
+                <div class="discussion-question">
+                    <div class="question-number">8.</div>
+                    <div class="question-text">
+                        Your friend is <strong>devastated</strong> after failing an important exam. 
+                        How would you help them feel less <strong>frustrated</strong> and more hopeful?
+                    </div>
+                </div>
+                
+                <div class="discussion-question">
+                    <div class="question-number">9.</div>
+                    <div class="question-text">
+                        You're <strong>thrilled</strong> about some good news, but your friend seems unimpressed. 
+                        Would you feel <strong>awkward</strong> sharing your excitement? Why or why not?
+                    </div>
+                </div>
+            </div>
+
+            <div class="discussion-tips">
+                <h3>💡 Speaking Tips:</h3>
+                <ul>
+                    <li>Use the target vocabulary naturally in your answers</li>
+                    <li>Give specific examples from your own experience</li>
+                    <li>Ask follow-up questions to keep the conversation going</li>
+                    <li>Practice expressing different degrees: "a bit tense" vs "extremely tense"</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let matches = 0;
+        let currentQuestion = 0;
+        let quizScore = 0;
+        let selectedWord = null;
+        let draggedItem = null;
+
+        const quizQuestions = [
+            {
+                question: "What does 'devastated' mean?",
+                options: ["Very happy", "Extremely shocked and upset", "A bit worried", "Quite pleased"],
+                correct: 1
+            },
+            {
+                question: "Which word means 'feeling embarrassed and not relaxed'?",
+                options: ["Thrilled", "Relieved", "Awkward", "Impressed"],
+                correct: 2
+            },
+            {
+                question: "If you're 'frustrated', you feel...",
+                options: ["Excited about success", "Annoyed because you can't achieve something", "Very scared", "Extremely happy"],
+                correct: 1
+            },
+            {
+                question: "What does 'equally' mean in 'equally relieved'?",
+                options: ["Very much", "In the same way/amount", "Not very", "Sometimes"],
+                correct: 1
+            }
+        ];
+
+        function showActivity(activityName, button) {
+            document.querySelectorAll('.activity').forEach(activity => {
+                activity.classList.remove('active');
+            });
+            document.querySelectorAll('.activity-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(activityName).classList.add('active');
+            button.classList.add('active');
+        }
+
+        // MATCHING GAME
+        function setupMatching() {
+            const words = document.querySelectorAll('.word-item');
+            const definitions = document.querySelectorAll('.definition-item');
+
+            words.forEach(word => {
+                word.addEventListener('click', function() {
+                    if (this.classList.contains('matched')) return;
+                    
+                    words.forEach(w => w.style.border = '3px solid transparent');
+                    selectedWord = this;
+                    this.style.border = '3px solid #f39c12';
+                });
+
+                word.addEventListener('dragstart', function(e) {
+                    if (this.classList.contains('matched')) {
+                        e.preventDefault();
+                        return;
+                    }
+                    draggedItem = this;
+                    this.classList.add('dragging');
+                });
+
+                word.addEventListener('dragend', function() {
+                    this.classList.remove('dragging');
+                });
+            });
+
+            definitions.forEach(def => {
+                def.addEventListener('click', function() {
+                    if (this.classList.contains('matched')) return;
+                    if (selectedWord) {
+                        checkMatch(selectedWord, this);
+                    }
+                });
+
+                def.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    if (!this.classList.contains('matched')) {
+                        this.classList.add('drag-over');
+                    }
+                });
+
+                def.addEventListener('dragleave', function() {
+                    this.classList.remove('drag-over');
+                });
+
+                def.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('drag-over');
+                    if (draggedItem && !this.classList.contains('matched')) {
+                        checkMatch(draggedItem, this);
+                    }
+                });
+            });
+        }
+
+        function checkMatch(wordElement, defElement) {
+            const word = wordElement.dataset.word;
+            const definition = defElement.dataset.definition;
+
+            if (word === definition) {
+                wordElement.classList.add('matched');
+                defElement.classList.add('matched');
+                wordElement.style.animation = 'pulse 0.6s ease';
+                defElement.style.animation = 'pulse 0.6s ease';
+                
+                matches++;
+                updateMatchingScore();
+                
+                selectedWord = null;
+                document.querySelectorAll('.word-item').forEach(w => w.style.border = '3px solid transparent');
+                
+                if (matches === 5) {
+                    setTimeout(() => {
+                        document.getElementById('matchingScore').innerHTML = '🎉 Perfect!';
+                    }, 600);
+                }
+            } else {
+                wordElement.style.animation = 'shake 0.5s ease';
+                defElement.style.animation = 'shake 0.5s ease';
+                
+                setTimeout(() => {
+                    wordElement.style.animation = '';
+                    defElement.style.animation = '';
+                    selectedWord = null;
+                    document.querySelectorAll('.word-item').forEach(w => w.style.border = '3px solid transparent');
+                }, 500);
+            }
+        }
+
+        function updateMatchingScore() {
+            document.getElementById('matchingScore').textContent = `Score: ${matches}/5`;
+        }
+
+        function resetMatching() {
+            matches = 0;
+            selectedWord = null;
+            updateMatchingScore();
+            
+            document.querySelectorAll('.word-item').forEach(word => {
+                word.classList.remove('matched');
+                word.style.animation = '';
+                word.style.border = '3px solid transparent';
+            });
+            
+            document.querySelectorAll('.definition-item').forEach(def => {
+                def.classList.remove('matched', 'drag-over');
+                def.style.animation = '';
+            });
+        }
+
+        // GAP FILL
+        function checkGapFill() {
+            let correct = 0;
+            const inputs = document.querySelectorAll('.blank-input');
+            
+            inputs.forEach(input => {
+                const userAnswer = input.value.trim().toLowerCase();
+                const correctAnswer = input.dataset.answer.toLowerCase();
+                
+                input.classList.remove('correct', 'wrong');
+                
+                if (userAnswer === correctAnswer) {
+                    input.classList.add('correct');
+                    correct++;
+                } else if (userAnswer !== '') {
+                    input.classList.add('wrong');
+                }
+            });
+            
+            document.getElementById('gapfillScore').textContent = `Score: ${correct}/5`;
+            
+            if (correct === 5) {
+                setTimeout(() => {
+                    document.getElementById('gapfillScore').innerHTML = '🎉 Perfect!';
+                }, 500);
+            }
+        }
+
+        function resetGapFill() {
+            document.querySelectorAll('.blank-input').forEach(input => {
+                input.value = '';
+                input.classList.remove('correct', 'wrong');
+            });
+            document.getElementById('gapfillScore').textContent = 'Score: 0/5';
+        }
+
+        function setupWordBank() {
+            document.querySelectorAll('.word-hint').forEach(hint => {
+                hint.addEventListener('click', function() {
+                    const word = this.textContent;
+                    const activeInput = document.querySelector('.blank-input:focus');
+                    
+                    if (activeInput) {
+                        activeInput.value = word;
+                    } else {
+                        const emptyInput = [...document.querySelectorAll('.blank-input')].find(input => input.value === '');
+                        if (emptyInput) {
+                            emptyInput.value = word;
+                        }
+                    }
+                });
+            });
+        }
+
+        // QUIZ
+        function displayQuestion() {
+            if (currentQuestion >= quizQuestions.length) {
+                document.getElementById('quizContainer').innerHTML = 
+                    `<div class="quiz-question">
+                        <div class="question-text">🎉 Quiz Complete!</div>
+                        <div class="score" style="font-size: 2rem;">Final Score: ${quizScore}/${quizQuestions.length}</div>
+                    </div>`;
+                return;
+            }
+
+            const question = quizQuestions[currentQuestion];
+            const container = document.getElementById('quizContainer');
+            
+            container.innerHTML = `
+                <div class="quiz-question">
+                    <div class="question-text">Question ${currentQuestion + 1}: ${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => 
+                            `<div class="option" onclick="selectOption(${index})">
+                                ${String.fromCharCode(65 + index)}. ${option}
+                            </div>`
+                        ).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function selectOption(selectedIndex) {
+            const question = quizQuestions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                option.classList.remove('correct', 'wrong');
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && index !== question.correct) {
+                    option.classList.add('wrong');
+                }
+            });
+
+            if (selectedIndex === question.correct) {
+                quizScore++;
+            }
+            
+            document.getElementById('quizScore').textContent = `Score: ${quizScore}/${currentQuestion + 1}`;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            displayQuestion();
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            quizScore = 0;
+            document.getElementById('quizScore').textContent = 'Score: 0/4';
+            displayQuestion();
+        }
+
+        // INITIALIZE
+        window.onload = function() {
+            setupMatching();
+            setupWordBank();
+            updateMatchingScore();
+            displayQuestion();
+        };
+    </script>
+</body>
+</html>
